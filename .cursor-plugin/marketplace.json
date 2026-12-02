@@ -1,0 +1,31 @@
+{
+  "name": "tbc-bank",
+  "owner": {
+    "name": "TBC Bank"
+  },
+  "metadata": {
+    "description": "TBC Bank developer plugins for AI coding agents"
+  },
+  "plugins": [
+    {
+      "name": "tbc-bis",
+      "source": "plugins/cursor/tbc-bis",
+      "description": "Skills, commands and agents for integrating ERP, accounting and backend systems with TBC Bank Business Integration Services (BIS): OAuth 2.0 client credentials, account movements, statements, balances, single/batch transfers, transfer status, errors and sandbox testing.",
+      "keywords": [
+        "tbc-bank",
+        "tbc",
+        "bis",
+        "business-integration-services",
+        "banking",
+        "erp",
+        "accounting",
+        "payments",
+        "transfers",
+        "account-statement",
+        "oauth2",
+        "georgia"
+      ],
+      "category": "development"
+    }
+  ]
+}

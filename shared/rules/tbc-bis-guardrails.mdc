@@ -1,0 +1,16 @@
+---
+description: Safety and correctness guardrails when writing or running code that calls TBC Bank Business Integration Services (test-api.tbcbank.ge / api.tbcbank.ge, /bab/v1/accounts, /bab/v1/transfers)
+alwaysApply: false
+---
+
+# TBC Bank BIS guardrails
+
+When working on code or commands that touch TBC Bank Business Integration Services:
+
+1. Default to the sandbox base URL `https://test-api.tbcbank.ge`. Do not run any request against `https://api.tbcbank.ge/bab/v1/transfers` unless the user explicitly confirms that exact request.
+2. Never hardcode, print, log or commit `client_id`, `client_secret`, access tokens or `Authorization` headers. Read them from environment variables or a secret store.
+3. Use decimal types for amounts and balances; model optional fields as nullable.
+4. Transfers: persist a unique `transferExternalId` / `batchTransferExternalId` before sending, handle 207 per order, and on timeouts look up by external ID before any retry.
+5. Movements: send `AccountNumber` and `AccountCurrencyCode` together, `PageSize <= 700`, upsert by `movementId`.
+6. Parse `application/problem+json` errors and log `traceId`.
+7. Use the `tbc-bis-*` skills for exact contracts before writing code.
