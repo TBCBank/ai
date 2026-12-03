@@ -1,0 +1,24 @@
+{
+  "name": "tbc-online-installment",
+  "displayName": "TBC Online Installment",
+  "description": "TBC Bank Online Installment (TBC Ganvadeba) for merchants: create redirect and QR installment applications, track statuses 0-13, confirm or cancel, status-change synchronization, testing and go-live.",
+  "version": "0.1.0",
+  "author": {
+    "name": "TBC Bank",
+    "url": "https://developers.tbcbank.ge"
+  },
+  "homepage": "https://developers.tbcbank.ge",
+  "repository": "https://github.com/TBCBank/ai",
+  "license": "MIT",
+  "keywords": [
+    "tbc",
+    "tbc-bank",
+    "georgia",
+    "installment",
+    "ganvadeba",
+    "bnpl",
+    "e-commerce",
+    "checkout",
+    "merchant"
+  ]
+}

@@ -1,0 +1,14 @@
+---
+description: Keep TBC Bank API credentials and customer banking data out of source code, logs, and AI prompts
+alwaysApply: true
+---
+
+# TBC Bank API – data safety
+
+When working with TBC Bank APIs (`*.tbcbank.ge`):
+
+- Never write literal API keys, client IDs, client secrets, Basic auth headers, bearer tokens, merchant keys, or certificates into source, tests, docs, or config that's committed. Read them from environment variables or a secret manager, and use placeholders like `<CLIENT_SECRET>` in examples.
+- Never call TBC APIs from browser or mobile code. Route calls through a backend.
+- Don't log tokens, secrets, or full request and response bodies. Mask IBANs, names, and tax or personal numbers.
+- Don't copy sample credentials or sandbox fixture values from the documentation into the codebase. Load sandbox values from local or CI config.
+- If a user pastes a real secret into chat, don't repeat it, and tell them to rotate it.

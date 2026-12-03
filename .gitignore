@@ -3,3 +3,9 @@ node_modules/
 Thumbs.db
 .env
 .env.*
+!.env.example
+*.postman_environment.json
+*.pem
+*.key
+*.pfx
+*.p12

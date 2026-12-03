@@ -1,40 +1,31 @@
 {
   "name": "tbc-bank",
-  "owner": {
-    "name": "TBC Bank"
-  },
   "metadata": {
-    "description": "TBC Bank developer plugins for AI coding agents",
-    "version": "1.0.0"
+    "description": "Official TBC Bank plugins and Agent Skills for AI coding assistants: Business Integration Services, Online Installment and Exchange Rates.",
+    "version": "0.1.0"
+  },
+  "owner": {
+    "name": "TBC Bank",
+    "url": "https://developers.tbcbank.ge"
   },
   "plugins": [
     {
-      "name": "tbc-bis",
-      "source": "./plugins/copilot/tbc-bis",
-      "description": "Skills, commands and agents for integrating ERP, accounting and backend systems with TBC Bank Business Integration Services (BIS): OAuth 2.0 client credentials, account movements, statements, balances, single/batch transfers, transfer status, errors and sandbox testing.",
-      "version": "1.0.0",
-      "author": {
-        "name": "TBC Bank",
-        "url": "https://developers.tbcbank.ge"
-      },
-      "homepage": "https://developers.tbcbank.ge/docs/bis-overview",
-      "repository": "https://github.com/TBCBank/bis-agent-plugins",
-      "license": "MIT",
-      "keywords": [
-        "tbc-bank",
-        "tbc",
-        "bis",
-        "business-integration-services",
-        "banking",
-        "erp",
-        "accounting",
-        "payments",
-        "transfers",
-        "account-statement",
-        "oauth2",
-        "georgia"
-      ],
-      "category": "development"
+      "name": "tbc-business-integration-services",
+      "source": "providers/copilot/tbc-business-integration-services",
+      "description": "TBC Bank Business Integration Services (BIS): OAuth client-credentials, account movements, statements, balances, single and batch transfers, status tracking, errors, sandbox testing and SOAP migration.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tbc-online-installment",
+      "source": "providers/copilot/tbc-online-installment",
+      "description": "TBC Bank Online Installment (TBC Ganvadeba) for merchants: create redirect and QR installment applications, track statuses 0-13, confirm or cancel, status-change synchronization, testing and go-live.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tbc-exchange-rates",
+      "source": "providers/copilot/tbc-exchange-rates",
+      "description": "TBC Bank Exchange Rates API: TBC commercial buy/sell rates and official NBG rates for GEL, historical rates, currency conversion, secure server-side usage and caching.",
+      "version": "0.1.0"
     }
   ]
 }

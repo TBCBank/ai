@@ -1,9 +1,9 @@
-name: Validate plugins
+name: validate
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
 
 permissions:
   contents: read
@@ -16,5 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate shared sources and check generated plugins are up to date
-        run: node scripts/build.mjs --check
+      - name: Generated files are in sync
+        run: node scripts/sync.mjs --check
+      - name: Manifests, links and sensitive-content scan
+        run: node scripts/validate.mjs
