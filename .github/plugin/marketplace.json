@@ -1,0 +1,31 @@
+{
+  "name": "tbc-bank",
+  "metadata": {
+    "description": "Official TBC Bank plugins and Agent Skills for AI coding assistants: Business Integration Services, Online Installment and Exchange Rates.",
+    "version": "0.1.0"
+  },
+  "owner": {
+    "name": "TBC Bank",
+    "url": "https://developers.tbcbank.ge"
+  },
+  "plugins": [
+    {
+      "name": "tbc-business-integration-services",
+      "source": "providers/copilot/tbc-business-integration-services",
+      "description": "TBC Bank Business Integration Services (BIS): OAuth client-credentials, account movements, statements, balances, single and batch transfers, status tracking, errors, sandbox testing and SOAP migration.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tbc-online-installment",
+      "source": "providers/copilot/tbc-online-installment",
+      "description": "TBC Bank Online Installment (TBC Ganvadeba) for merchants: create redirect and QR installment applications, track statuses 0-13, confirm or cancel, status-change synchronization, testing and go-live.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tbc-exchange-rates",
+      "source": "providers/copilot/tbc-exchange-rates",
+      "description": "TBC Bank Exchange Rates API: TBC commercial buy/sell rates and official NBG rates for GEL, historical rates, currency conversion, secure server-side usage and caching.",
+      "version": "0.1.0"
+    }
+  ]
+}

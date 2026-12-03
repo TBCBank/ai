@@ -1,0 +1,23 @@
+{
+  "name": "tbc-business-integration-services",
+  "description": "TBC Bank Business Integration Services (BIS): OAuth client-credentials, account movements, statements, balances, single and batch transfers, status tracking, errors, sandbox testing and SOAP migration.",
+  "version": "0.1.0",
+  "author": {
+    "name": "TBC Bank"
+  },
+  "homepage": "https://developers.tbcbank.ge",
+  "repository": "https://github.com/TBCBank/ai",
+  "license": "MIT",
+  "keywords": [
+    "tbc",
+    "tbc-bank",
+    "georgia",
+    "banking",
+    "bis",
+    "erp",
+    "accounts",
+    "transfers",
+    "payments",
+    "oauth"
+  ]
+}

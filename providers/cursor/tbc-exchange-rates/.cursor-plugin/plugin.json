@@ -1,0 +1,22 @@
+{
+  "name": "tbc-exchange-rates",
+  "description": "TBC Bank Exchange Rates API: TBC commercial buy/sell rates and official NBG rates for GEL, historical rates, currency conversion, secure server-side usage and caching.",
+  "version": "0.1.0",
+  "author": {
+    "name": "TBC Bank"
+  },
+  "homepage": "https://developers.tbcbank.ge",
+  "repository": "https://github.com/TBCBank/ai",
+  "license": "MIT",
+  "keywords": [
+    "tbc",
+    "tbc-bank",
+    "georgia",
+    "gel",
+    "exchange-rates",
+    "currency",
+    "nbg",
+    "fx",
+    "conversion"
+  ]
+}

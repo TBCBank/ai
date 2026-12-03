@@ -1,0 +1,45 @@
+{
+  "$comment": "Single source of truth for generated provider plugins and marketplaces. Run `node scripts/sync.mjs` after editing.",
+  "marketplace": {
+    "name": "tbc-bank",
+    "displayName": "TBC Bank developer plugins",
+    "description": "Official TBC Bank plugins and Agent Skills for AI coding assistants: Business Integration Services, Online Installment and Exchange Rates.",
+    "version": "0.1.0"
+  },
+  "owner": {
+    "name": "TBC Bank",
+    "url": "https://developers.tbcbank.ge"
+  },
+  "homepage": "https://developers.tbcbank.ge",
+  "repository": "https://github.com/TBCBank/ai",
+  "license": "MIT",
+  "plugins": [
+    {
+      "name": "tbc-business-integration-services",
+      "displayName": "TBC Business Integration Services",
+      "version": "0.1.0",
+      "description": "TBC Bank Business Integration Services (BIS): OAuth client-credentials, account movements, statements, balances, single and batch transfers, status tracking, errors, sandbox testing and SOAP migration.",
+      "keywords": ["tbc", "tbc-bank", "georgia", "banking", "bis", "erp", "accounts", "transfers", "payments", "oauth"],
+      "skills": ["tbc-business-integration-services"],
+      "commands": ["bis-explain-error", "bis-review-integration"]
+    },
+    {
+      "name": "tbc-online-installment",
+      "displayName": "TBC Online Installment",
+      "version": "0.1.0",
+      "description": "TBC Bank Online Installment (TBC Ganvadeba) for merchants: create redirect and QR installment applications, track statuses 0-13, confirm or cancel, status-change synchronization, testing and go-live.",
+      "keywords": ["tbc", "tbc-bank", "georgia", "installment", "ganvadeba", "bnpl", "e-commerce", "checkout", "merchant"],
+      "skills": ["tbc-online-installment"],
+      "commands": ["installment-explain-status", "installment-review-integration"]
+    },
+    {
+      "name": "tbc-exchange-rates",
+      "displayName": "TBC Exchange Rates",
+      "version": "0.1.0",
+      "description": "TBC Bank Exchange Rates API: TBC commercial buy/sell rates and official NBG rates for GEL, historical rates, currency conversion, secure server-side usage and caching.",
+      "keywords": ["tbc", "tbc-bank", "georgia", "gel", "exchange-rates", "currency", "nbg", "fx", "conversion"],
+      "skills": ["tbc-exchange-rates"],
+      "commands": ["exchange-rates-scaffold", "exchange-rates-review-integration"]
+    }
+  ]
+}
