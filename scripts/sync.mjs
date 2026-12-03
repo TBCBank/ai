@@ -193,7 +193,7 @@ export function generate() {
     }
   }
 
-  const owner = { name: cfg.owner.name };
+  const owner = { name: cfg.owner.name, url: cfg.owner.url };
   const entry = (provider, p) => ({
     name: p.name,
     source: `./providers/${provider}/${p.name}`,
