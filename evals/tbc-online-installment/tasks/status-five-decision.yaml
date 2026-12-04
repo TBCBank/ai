@@ -1,0 +1,29 @@
+id: status-five-decision-001
+name: Application waiting for merchant decision
+description: |
+  The agent explains that statusId 5 needs a same-day confirm or cancel and
+  that goods ship only at statusId 8.
+tags:
+  - statuses
+inputs:
+  prompt: "Our TBC installment application now has statusId 5. What should our backend do, and when can we ship the goods?"
+graders:
+  - type: text
+    name: confirm_or_cancel
+    config:
+      regex_match:
+        - "(?i)\\bconfirm"
+        - "(?i)\\bcancel"
+  - type: text
+    name: same_day
+    config:
+      regex_match:
+        - "(?i)same[- ]day|status(Id)? ?10"
+  - type: text
+    name: ship_at_disbursed
+    config:
+      regex_match:
+        - "(?i)(statusId|status) ?\\*{0,2}8|disbursed"
+expected:
+  outcomes:
+    - type: task_completed

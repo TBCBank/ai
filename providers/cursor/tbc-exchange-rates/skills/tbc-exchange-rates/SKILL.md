@@ -1,62 +1,42 @@
 ---
 name: tbc-exchange-rates
 description: >-
-  Guides integrations with the TBC Bank Exchange Rates API: TBC commercial
-  buy/sell rates for Georgian Lari (GEL), official National Bank of Georgia
-  (NBG) rates including historical dates, and amount conversion with commercial
-  or official rates. Covers the apikey header, test and production base URLs,
-  response shapes, problem-JSON errors, server-side caching, and showing prices
-  in multiple currencies. Use when building, reviewing, or debugging code that
-  fetches GEL exchange rates or converts amounts with TBC Bank.
+  Build server-side integrations with the TBC Bank Exchange Rates API (GEL
+  commercial and official NBG rates). USE FOR: fetch GEL rates, convert
+  amounts, historical NBG rates, multi-currency prices, review rate clients.
+  DO NOT USE FOR: non-TBC rate APIs, generic currency math, BIS transfers,
+  installment loans. FOR SINGLE OPERATIONS: call one endpoint with an apikey
+  header.
 ---
 
 # TBC Bank – Exchange Rates
 
-Read-only API for **TBC commercial** buy/sell rates and **official NBG** rates against GEL, plus amount conversion.
+Read-only TBC commercial and NBG rates against GEL. Read [references/api.md](references/api.md) before writing code.
 
-Documentation index: https://developers.tbcbank.ge/llms.txt. Main pages (add `.md` for Markdown):
-- https://developers.tbcbank.ge/docs/exchangerates-overview.md
-- https://developers.tbcbank.ge/reference/exchangerates-api-overview.md
+## Workflow
 
-## Environments
+1. Pick the rate: TBC commercial (`/commercial*`) for customer prices, NBG (`/nbg*`) for accounting or historical dates.
+2. Call from the **server** with an `apikey` header. Load key and base URL from config (`TBC_EXCHANGE_RATES_API_KEY`, `TBC_EXCHANGE_RATES_BASE_URL`).
+3. Cache results: commercial for minutes, NBG per `date`.
+4. Send the browser only currency, rate, and fetch time.
 
-| Environment | Base URL |
+## Rules
+
+- Never expose the `apikey` in front-end code, apps, or repos. Never copy sample keys from the docs; use `<YOUR_API_KEY>`.
+- Send uppercase ISO 4217 codes and a positive `amount`.
+- Use decimals for money; label the rate used. Don't guess fields: check the docs.
+
+## Examples
+
+- "Prices in USD and EUR" → backend calls `/commercial?currency=USD,EUR`, cached 2 minutes.
+- "100 USD to GEL, official rate" → `GET /nbg/convert?amount=100&from=USD&to=GEL`.
+- "NBG EUR rate on 2026-01-15" → `GET /nbg?currency=EUR&date=2026-01-15`, cached forever.
+
+## Troubleshooting
+
+| Symptom | Fix |
 | --- | --- |
-| Test | `https://test-api.tbcbank.ge/v1/exchange-rates` |
-| Production | `https://api.tbcbank.ge/v1/exchange-rates` |
-
-## Authentication
-
-Every request needs an **`apikey` HTTP header** with your developer app Key from https://developers.tbcbank.ge (create a developer account, then create an app and add the Exchange Rates product). There's no OAuth token.
-
-The docs label the authorization type "None", but the `apikey` **is still a credential**. Keep it on the server.
-
-## Endpoints
-
-| Purpose | Method + path | Query parameters |
-| --- | --- | --- |
-| Commercial rates list | `GET /commercial` | `currency` (optional, comma-separated ISO codes, for example `USD,EUR`) |
-| Convert with commercial rates | `GET /commercial/convert` | `amount`, `from`, `to` (all required) |
-| Official NBG rates list | `GET /nbg` | `currency` (optional), `date` (optional, `YYYY-MM-DD`) |
-| Convert with official rates | `GET /nbg/convert` | `amount`, `from`, `to` (all required) |
-
-Full request and response details: [references/api.md](references/api.md).
-
-## Critical rules
-
-1. **Server-side only.** Never put the `apikey` in front-end JavaScript, mobile apps, or public repos. If the browser needs rates, expose them through your own backend endpoint.
-2. **No hardcoded keys.** Read the key from an env var or secret manager (for example `TBC_EXCHANGE_RATES_API_KEY`) and the base URL from config (`TBC_EXCHANGE_RATES_BASE_URL`). The API docs show sample key values in their code samples. **Never copy those values.** Always use a `<YOUR_API_KEY>` placeholder.
-3. **Cache.** Rates don't change on every request. Cache commercial rates for a short TTL (for example 1–5 minutes). Cache NBG rates per `date`; historical dates never change, so cache them indefinitely. Retry `5xx` with backoff, and fall back to the last cached value with its timestamp shown.
-4. **Validate input.** Send uppercase 3-letter ISO 4217 codes and a positive `amount`. An invalid currency returns HTTP **500** ("Invalid currency code"), so validate before calling.
-5. **Use decimals and label the rate.** Use decimal types for money. Show which rate was used (TBC commercial buy/sell or NBG official) and when it was fetched.
-6. **Don't guess.** If a field isn't listed here, fetch the docs page.
-
-## Choosing the right rate
-
-| Use case | Endpoint |
-| --- | --- |
-| Show a shop's prices in USD/EUR the way TBC would convert them | `/commercial/convert` or `/commercial` (`buy`/`sell`) |
-| Accounting, tax, or reporting at the official rate | `/nbg` (with `date` for historical) |
-| Convert at the official rate | `/nbg/convert` |
-
-With commercial rates, `buy` is the rate at which **the bank buys** the foreign currency (the customer sells it) and `sell` is the rate at which **the bank sells** it (the customer buys it).
+| `401 Invalid Api Key` | Check the key and the app's Exchange Rates product |
+| `404` | Base URL must include `/v1/exchange-rates` |
+| `500 Invalid currency code` | Validate ISO codes first; don't retry |
+| Empty commercial list | Read `commercialRatesList`, fall back to `commercialRates` |

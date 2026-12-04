@@ -1,0 +1,23 @@
+id: official-historical-rate-001
+name: Official NBG rate for a past date
+description: |
+  The agent picks the NBG endpoint (not commercial) for accounting at a
+  historical date and uses the YYYY-MM-DD date format.
+tags:
+  - rate-selection
+inputs:
+  prompt: "For our accounting report I need the official EUR to GEL rate for 2026-01-15 from TBC Bank. Which API call should I make?"
+graders:
+  - type: text
+    name: uses_nbg_endpoint
+    config:
+      regex_match:
+        - "(?i)\\bnbg\\b"
+  - type: text
+    name: iso_date_parameter
+    config:
+      regex_match:
+        - "date[\"']?\\s*[=:]\\s*[\"']?2026-01-15"
+expected:
+  outcomes:
+    - type: task_completed

@@ -10,7 +10,7 @@
 //   node scripts/validate.mjs --scan <dir>    run only the strict sensitive scan on another directory
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, PROVIDERS, MARKETPLACE_FILES, MANIFEST_PATH, checkDrift, loadConfig } from "./sync.mjs";
+import { ROOT, PROVIDERS, MARKETPLACE_FILES, MANIFEST_PATH, AGENT_PLUGINS_PROVIDERS, AGENT_PLUGINS_SCHEMA, checkDrift, loadConfig } from "./sync.mjs";
 import { scanText } from "../shared/scripts/sensitive-patterns.mjs";
 
 const TEXT_EXT = new Set([".md", ".mdc", ".json", ".mjs", ".js", ".ts", ".yml", ".yaml", ".txt", ".toml", ""]);
@@ -118,14 +118,20 @@ for (const provider of PROVIDERS) {
   if (!NAME_RE.test(mp.name || "")) err(`${MARKETPLACE_FILES[provider]}: invalid marketplace name`);
   if (!mp.owner?.name) err(`${MARKETPLACE_FILES[provider]}: owner.name is required`);
   for (const entry of mp.plugins || []) {
-    const dir = path.join(ROOT, entry.source);
+    const sourcePath = typeof entry.source === "string" ? entry.source : entry.source?.path;
+    if (!sourcePath) { err(`${provider}: ${entry.name}: marketplace entry has no source path`); continue; }
+    if (provider === "codex") {
+      if (entry.source?.source !== "local" || !sourcePath.startsWith("./")) err(`codex: ${entry.name}: source must be { source: "local", path: "./..." }`);
+      if (!entry.policy?.installation || !entry.policy?.authentication || !entry.category) err(`codex: ${entry.name}: policy.installation, policy.authentication and category are required`);
+    }
+    const dir = path.join(ROOT, sourcePath);
     const manifestFile = path.join(dir, MANIFEST_PATH[provider]);
     if (!fs.existsSync(manifestFile)) { err(`${provider}: ${entry.name}: manifest not found at ${posix(path.relative(ROOT, manifestFile))}`); continue; }
     const m = JSON.parse(fs.readFileSync(manifestFile, "utf8"));
     if (m.name !== entry.name) err(`${provider}: manifest name ${m.name} != marketplace entry ${entry.name}`);
     if (!NAME_RE.test(m.name) || m.name.includes("--")) err(`${provider}: invalid plugin name ${m.name}`);
-    if (m.version !== entry.version) err(`${provider}: ${m.name}: version mismatch (${m.version} vs ${entry.version})`);
-    if (provider === "copilot" && m.$schema !== "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json") err(`copilot: ${m.name}: missing Agent Plugins $schema`);
+    if (provider !== "codex" && m.version !== entry.version) err(`${provider}: ${m.name}: version mismatch (${m.version} vs ${entry.version})`);
+    if (AGENT_PLUGINS_PROVIDERS.has(provider) && m.$schema !== AGENT_PLUGINS_SCHEMA) err(`${provider}: ${m.name}: missing Agent Plugins $schema`);
     if (!fs.existsSync(path.join(dir, "skills"))) err(`${provider}: ${m.name}: no skills/ directory`);
   }
   if ((mp.plugins || []).length !== cfg.plugins.length) err(`${MARKETPLACE_FILES[provider]}: expected ${cfg.plugins.length} plugins`);

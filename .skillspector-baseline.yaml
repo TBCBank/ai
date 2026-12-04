@@ -1,0 +1,25 @@
+# SkillSpector baseline for the canonical skills in skills/.
+# Used by CI for each skill directory:
+#   skillspector scan skills/<skill> --no-llm --fail-on-findings --fail-on-incomplete --baseline .skillspector-baseline.yaml
+# Every rule must stay narrow (rule id + path + matched text) and carry a reason.
+# See https://github.com/NVIDIA/SkillSpector/blob/main/docs/SUPPRESSION.md
+
+version: 2
+scanner_version: "2.13.8"
+
+rules:
+  - id: "E1"
+    path: "*references/*.md"
+    message: "https://*api.tbcbank.ge/*"
+    reason: >-
+      False positive: the environments tables document TBC Bank's own public API
+      base URLs, which are the intended destination of every request these
+      skills describe. No data is sent anywhere else.
+  - id: "E1"
+    path: "*references/*.md"
+    message: "curl https://test-api.tbcbank.ge/*"
+    reason: >-
+      False positive: the "Quick sandbox check" curl commands call TBC Bank's
+      own public test API, with secrets read from local files (--config,
+      -H @file, --data @file), never inline. The URL comes first so this rule
+      can't match a curl to any other host.

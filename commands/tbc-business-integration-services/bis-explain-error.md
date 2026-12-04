@@ -5,7 +5,7 @@ argument-hint: "[error code | title | problem+json]"
 
 # Explain a TBC BIS error
 
-Use the `tbc-business-integration-services` skill (`references/errors.md`) to explain the error in `$ARGUMENTS`:
+Use the `tbc-business-integration-services` skill (`references/setup-and-operations.md`, section *Errors*) to explain the error in `$ARGUMENTS`:
 
 1. Find the HTTP status, `code`, and `title`. If the user pasted a full response, read those fields from it.
 2. Explain in plain language what went wrong, and whether it's an Accounts or Transfers error.

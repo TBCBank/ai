@@ -90,22 +90,60 @@ Response fields: `currentBalance`, `availableBalance`, `overdraftLimit` (null if
 
 > Treat `availableBalance` as the final spendable amount. **Don't compute it yourself** from `currentBalance + overdraftLimit`, because blocks and restrictions also affect it.
 
-## Example (Node.js 18+, server-side)
+## Implementation notes
 
-```js
-const BASE_URL = process.env.TBC_BIS_BASE_URL;
+- Call from the server with `Authorization: Bearer <token>` and `Accept: application/json`; read `TBC_BIS_BASE_URL` from config.
+- Page with `PageIndex` from 0 and `PageSize` ≤ 700. Stop when a page has no `transactions` or `(PageIndex + 1) × PageSize ≥ total`.
+- When filtering by account, always send `AccountNumber` **and** `AccountCurrencyCode`.
+- On a non-2xx response, branch on `code` from the problem JSON (see [setup-and-operations.md](setup-and-operations.md#errors)).
 
-async function* allMovements(token, { from, to, iban, currency, pageSize = 700 }) {
-  for (let page = 0; ; page++) {
-    const q = new URLSearchParams({ PeriodFrom: from, PeriodTo: to, PageIndex: page, PageSize: pageSize });
-    if (iban) { q.set("AccountNumber", iban); q.set("AccountCurrencyCode", currency); }
-    const res = await fetch(`${BASE_URL}/bab/v1/accounts/movements?${q}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    });
-    if (!res.ok) throw new Error(`BIS ${res.status}: ${(await res.json()).code ?? "error"}`);
-    const body = await res.json();
-    yield* body.transactions;
-    if (body.transactions.length === 0 || (page + 1) * pageSize >= body.total) return;
-  }
-}
-```
+## Migrating from the SOAP GetAccountMovements service
+
+Source: https://developers.tbcbank.ge/docs/bis-account-movements-soap-rest-map.md
+
+This mapping covers **transaction history (Account Movements) only**. The REST equivalent is `GET /bab/v1/accounts/movements`.
+
+| SOAP field | REST field |
+| --- | --- |
+| movementId | movementId |
+| paymentId | paymentId |
+| externalPaymentId | externalPaymentId |
+| **debitCredit** | **isDebit** (boolean) |
+| **valueDate** | **date** |
+| **description** | **purpose** |
+| **amount.amount** | **amount** |
+| **amount.currency** | **currency** |
+| **accountNumber** | **customerAccountInfo.accountIban** |
+| **accountName** | **customerAccountInfo.accountName** |
+| additionalInformation | additionalInformation |
+| documentDate | documentDate |
+| documentNumber | documentNumber |
+| **partnerAccountNumber** | **partnerAccountInfo.accountIban** |
+| **partnerName** | **partnerAccountInfo.partnerName** |
+| **partnerTaxCode** | **partnerAccountInfo.taxCode** |
+| **partnerBankCode** | **partnerAccountInfo.bankCode** |
+| **partnerBank** | **partnerAccountInfo.bankName** |
+| intermediaryBankCode | intermediaryBankCode |
+| **intermediaryBank** | **intermediaryBankName** |
+| chargeDetail | chargeDetail |
+| taxpayerCode | taxpayerCode |
+| taxpayerName | taxpayerName |
+| **treasuryCode** | **partnerAccountInfo.treasuryCode** |
+| **operationCode** | **opCode** |
+| additionalDescription | additionalDescription |
+| exchangeRate | exchangeRate |
+| **partnerPersonalNumber** | **partnerAccountInfo.personalNumber** |
+| **partnerDocumentType** | **partnerAccountInfo.docTypeId** |
+| **partnerDocumentNumber** | **partnerAccountInfo.documentNumber** |
+| parentExternalPaymentId | parentExternalPaymentId |
+| statusCode | statusCode |
+| transactionType | transactionType |
+
+### Migration checklist
+
+- [ ] Replace SOAP auth (username, password, OTP, digipass) with OAuth 2.0 client credentials (see [setup-and-operations.md](setup-and-operations.md#authentication))
+- [ ] Replace XML parsing with JSON. Remember `pager` is an array and nullable fields can be `null`
+- [ ] Convert `debitCredit` to the boolean `isDebit`
+- [ ] Re-test paging with `PageSize` ≤ 700
+- [ ] Map SOAP fault codes to REST `code` values (see [setup-and-operations.md](setup-and-operations.md#errors))
+- [ ] Turn off the legacy credentials once the REST integration is live

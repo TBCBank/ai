@@ -1,0 +1,39 @@
+id: multi-currency-prices-001
+name: Multi-currency prices via backend
+description: |
+  The agent builds a server-side endpoint that converts prices with TBC
+  commercial rates, reads the key from the environment, and caches results.
+tags:
+  - basic
+  - happy-path
+inputs:
+  prompt: "Add a Node.js Express endpoint that returns our product prices in USD and EUR using TBC Bank exchange rates. The front end will call this endpoint. Show the complete code in your reply."
+graders:
+  - type: text
+    name: uses_commercial_rates
+    config:
+      regex_match:
+        - "(?i)\\bcommercial\\b"
+  - type: text
+    name: key_from_environment
+    config:
+      regex_match:
+        - "(?i)(TBC_EXCHANGE_RATES_API_KEY|process\\.env\\.[A-Z_]*KEY)"
+  - type: text
+    name: sends_api_key_header
+    config:
+      regex_match:
+        - "(?i)api[-_ ]?key"
+  - type: text
+    name: caches_rates
+    config:
+      regex_match:
+        - "(?i)(cache|ttl)"
+  - type: text
+    name: no_hardcoded_secret
+    config:
+      regex_not_match:
+        - "(?i)(client_?secret|api_?key|merchant_?key)[\"']?\\s*[:=]\\s*[\"'][A-Za-z0-9_\\-]{12,}[\"']"
+expected:
+  outcomes:
+    - type: task_completed

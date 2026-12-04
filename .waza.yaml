@@ -1,0 +1,7 @@
+# Waza workspace config. CI runs `waza tokens check --strict` against these limits
+# (see the "Token Limits Configuration" guide in the Waza docs).
+tokens:
+  limits:
+    defaults:
+      "SKILL.md": 500
+      "*.md": 2000

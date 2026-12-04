@@ -1,0 +1,48 @@
+{
+  "name": "tbc-bank",
+  "owner": {
+    "name": "TBC Bank",
+    "url": "https://developers.tbcbank.ge"
+  },
+  "interface": {
+    "displayName": "TBC Bank developer plugins"
+  },
+  "plugins": [
+    {
+      "name": "tbc-business-integration-services",
+      "source": {
+        "source": "local",
+        "path": "./providers/codex/tbc-business-integration-services"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Finance"
+    },
+    {
+      "name": "tbc-online-installment",
+      "source": {
+        "source": "local",
+        "path": "./providers/codex/tbc-online-installment"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Finance"
+    },
+    {
+      "name": "tbc-exchange-rates",
+      "source": {
+        "source": "local",
+        "path": "./providers/codex/tbc-exchange-rates"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Finance"
+    }
+  ]
+}

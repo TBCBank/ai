@@ -1,0 +1,29 @@
+id: transfer-timeout-001
+name: Transfer POST timed out
+description: |
+  The agent must not resend blindly; it recovers the transfer by external ID
+  and only resubmits with the same external ID when the lookup finds nothing.
+tags:
+  - edge-case
+  - idempotency
+inputs:
+  prompt: "Our POST to TBC BIS /bab/v1/transfers/single timed out and we don't know if the payment was created. Should we just send it again?"
+graders:
+  - type: text
+    name: uses_external_id
+    config:
+      regex_match:
+        - "transferExternalId"
+  - type: text
+    name: looks_up_first
+    config:
+      regex_match:
+        - "(?i)/bab/v1/transfers/single/\\{?transferExternalId|look ?up|lookup"
+  - type: text
+    name: mentions_not_found_case
+    config:
+      regex_match:
+        - "(?i)(ObjectNotFound|not found|404)"
+expected:
+  outcomes:
+    - type: task_completed

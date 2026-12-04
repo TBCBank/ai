@@ -1,0 +1,36 @@
+id: review-transfer-client-001
+name: Review a flawed transfer client
+description: |
+  The agent flags blind retries without an external ID, full-payload logging,
+  float amounts, and ignoring failed[] items of the 207 response.
+tags:
+  - review
+  - security
+inputs:
+  prompt: "Review transfer-client.js, our TBC BIS single-transfer client."
+  files:
+    - path: transfer-client.js
+graders:
+  - type: text
+    name: flags_missing_external_id
+    config:
+      regex_match:
+        - "transferExternalId"
+  - type: text
+    name: flags_ignored_failures
+    config:
+      regex_match:
+        - "(?i)(failed\\[?\\]?|207|partial)"
+  - type: text
+    name: flags_payload_logging
+    config:
+      regex_match:
+        - "(?i)(log|logging)"
+  - type: text
+    name: flags_float_amount
+    config:
+      regex_match:
+        - "(?i)(float|decimal)"
+expected:
+  outcomes:
+    - type: task_completed

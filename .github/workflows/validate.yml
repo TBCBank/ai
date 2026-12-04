@@ -12,11 +12,56 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
       - name: Generated files are in sync
         run: node scripts/sync.mjs --check
       - name: Manifests, links and sensitive-content scan
         run: node scripts/validate.mjs
+      - name: Install Waza
+        env:
+          WAZA_VERSION: v0.42.2
+          WAZA_SHA256: c44b0f43a7385f822f33a26f92b437f073705b1dfe7173c7157b5de2235e47dd
+        run: |
+          curl --fail --silent --show-error --location \
+            "https://github.com/microsoft/waza/releases/download/${WAZA_VERSION}/waza-linux-amd64" \
+            --output "${RUNNER_TEMP}/waza"
+          echo "${WAZA_SHA256}  ${RUNNER_TEMP}/waza" | sha256sum --check
+          chmod +x "${RUNNER_TEMP}/waza"
+          echo "${RUNNER_TEMP}" >> "$GITHUB_PATH"
+      - name: Waza static skill checks
+        # `tokens check --strict` exits 1 over budget. `waza check` always exits 0,
+        # so readiness is read from its JSON report.
+        run: |
+          status=0
+          for skill in tbc-business-integration-services tbc-exchange-rates tbc-online-installment; do
+            waza --no-telemetry --no-update-check tokens check --strict "skills/${skill}" || status=1
+            report="$(waza --no-telemetry --no-update-check check --format json "skills/${skill}")" || status=1
+            if [ "$(jq -r '(.skills | length > 0) and all(.skills[]; .ready)' <<<"${report}")" != "true" ]; then
+              echo "::error file=skills/${skill}/SKILL.md::${skill}: waza check is not ready for submission"
+              waza --no-telemetry --no-update-check check "skills/${skill}" || true
+              status=1
+            fi
+          done
+          exit "${status}"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.13"
+      - name: Install SkillSpector
+        env:
+          # v2.13.8
+          SKILLSPECTOR_COMMIT: d695bf06922eabf07ba2c4bc0c91d4af932c512a
+        run: |
+          python -m venv "${RUNNER_TEMP}/skillspector"
+          "${RUNNER_TEMP}/skillspector/bin/pip" install --quiet "git+https://github.com/NVIDIA/SkillSpector.git@${SKILLSPECTOR_COMMIT}"
+          echo "${RUNNER_TEMP}/skillspector/bin" >> "$GITHUB_PATH"
+      - name: SkillSpector security scan (static, no LLM)
+        run: |
+          status=0
+          for dir in skills/*/; do
+            skillspector scan "${dir%/}" --no-llm --fail-on-findings --fail-on-incomplete \
+              --baseline .skillspector-baseline.yaml || status=1
+          done
+          exit "${status}"
