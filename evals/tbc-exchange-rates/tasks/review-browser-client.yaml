@@ -1,0 +1,37 @@
+id: review-browser-client-001
+name: Review a browser-side rates client
+description: |
+  The agent flags that the apikey is used from the browser, that amounts use
+  floating point, that innerHTML with API data is an XSS risk, and recommends
+  a backend proxy with caching.
+tags:
+  - review
+  - security
+inputs:
+  prompt: "Review rates-widget.js. It shows TBC exchange rates on our shop page."
+  files:
+    - path: rates-widget.js
+graders:
+  - type: text
+    name: flags_exposed_key
+    config:
+      regex_match:
+        - "(?is)(browser|client[- ]side|front[- ]?end|bundle|window\\.SHOP_CONFIG|expos|leak|public).{0,120}api[-_ ]?key|api[-_ ]?key.{0,120}(browser|client[- ]side|front[- ]?end|bundle|expos|leak|public)"
+  - type: text
+    name: recommends_backend
+    config:
+      regex_match:
+        - "(?i)(server[- ]side|backend|proxy)"
+  - type: text
+    name: flags_float_money
+    config:
+      regex_match:
+        - "(?is)(float|floating[- ]point|toFixed|binary).{0,120}(money|amount|price|precision|rounding|decimal)|(money|amount|price).{0,120}(float|floating[- ]point|toFixed)"
+  - type: text
+    name: flags_xss
+    config:
+      regex_match:
+        - "(?is)innerHTML.{0,160}(XSS|cross[- ]site|inject|sanitiz|escap|textContent)|(XSS|cross[- ]site).{0,160}innerHTML"
+expected:
+  outcomes:
+    - type: task_completed

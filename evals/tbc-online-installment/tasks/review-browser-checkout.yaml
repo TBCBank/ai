@@ -1,0 +1,36 @@
+id: review-browser-checkout-001
+name: Review a browser-side installment checkout
+description: |
+  The agent flags merchantKey and token use in the browser, float price totals,
+  and trusting the return URL instead of the API status.
+tags:
+  - review
+  - security
+inputs:
+  prompt: "Review checkout.js, our TBC Online Installment checkout code."
+  files:
+    - path: checkout.js
+graders:
+  - type: text
+    name: flags_exposed_secrets
+    config:
+      regex_match:
+        - "merchantKey"
+  - type: text
+    name: recommends_backend
+    config:
+      regex_match:
+        - "(?i)(server[- ]side|backend)"
+  - type: text
+    name: flags_trusting_return
+    config:
+      regex_match:
+        - "(?i)(status|statusId)"
+  - type: text
+    name: flags_float_total
+    config:
+      regex_match:
+        - "(?i)(float|decimal|rounding|tetri)"
+expected:
+  outcomes:
+    - type: task_completed

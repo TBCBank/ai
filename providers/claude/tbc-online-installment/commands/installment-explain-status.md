@@ -5,7 +5,7 @@ argument-hint: "[statusId | error message]"
 
 # Explain an Online Installment status or error
 
-Use the `tbc-online-installment` skill (`references/statuses.md` and `references/testing-and-go-live.md`) for `$ARGUMENTS`:
+Use the `tbc-online-installment` skill (`references/statuses.md` and `references/setup-and-go-live.md`) for `$ARGUMENTS`:
 
 - **If it's a number (statusId):**
   1. Give the meaning in English, plus a short Georgian description if the user writes in Georgian.

@@ -7,10 +7,41 @@ Sources:
 - https://developers.tbcbank.ge/docs/exchangerates-convert-with-official-rates.md
 - https://developers.tbcbank.ge/reference/exchangerates-get-commercial-rates-api.md
 - https://developers.tbcbank.ge/docs/error-code-description.md
+- https://developers.tbcbank.ge/docs/exchangerates-overview.md
+- https://developers.tbcbank.ge/reference/exchangerates-api-overview.md
+- Full docs index: https://developers.tbcbank.ge/llms.txt (add `.md` to any docs URL for Markdown)
 
-Base URL: `{BASE}` = `https://test-api.tbcbank.ge/v1/exchange-rates` (test) or `https://api.tbcbank.ge/v1/exchange-rates` (production).
+## Environments and authentication
 
-Header on every request: `apikey: <YOUR_API_KEY>`
+| Environment | `{BASE}` |
+| --- | --- |
+| Test | `https://test-api.tbcbank.ge/v1/exchange-rates` |
+| Production | `https://api.tbcbank.ge/v1/exchange-rates` |
+
+Header on every request: `apikey: <YOUR_API_KEY>`. The key is the developer app **Key** from https://developers.tbcbank.ge (create an app and add the Exchange Rates product). There's no OAuth token. The docs label the authorization type "None", but the `apikey` **is still a credential**: keep it on the server.
+
+## Endpoints
+
+| Purpose | Method + path | Query parameters |
+| --- | --- | --- |
+| Commercial rates list | `GET /commercial` | `currency` (optional, comma-separated ISO codes, for example `USD,EUR`) |
+| Convert with commercial rates | `GET /commercial/convert` | `amount`, `from`, `to` (all required) |
+| Official NBG rates list | `GET /nbg` | `currency` (optional), `date` (optional, `YYYY-MM-DD`) |
+| Convert with official rates | `GET /nbg/convert` | `amount`, `from`, `to` (all required) |
+
+## Choosing the right rate
+
+| Use case | Endpoint |
+| --- | --- |
+| Show a shop's prices in USD/EUR the way TBC would convert them | `/commercial/convert` or `/commercial` (`buy`/`sell`) |
+| Accounting, tax, or reporting at the official rate | `/nbg` (with `date` for historical) |
+| Convert at the official rate | `/nbg/convert` |
+
+With commercial rates, `buy` is the rate at which **the bank buys** the foreign currency (the customer sells it) and `sell` is the rate at which **the bank sells** it (the customer buys it).
+
+## Caching
+
+Rates don't change on every request. Cache commercial rates for a short TTL (for example 1–5 minutes). Cache NBG rates per `date`; historical dates never change, so cache them indefinitely. Retry `5xx` with backoff, and fall back to the last cached value with its timestamp shown.
 
 ## GET /commercial
 
@@ -90,41 +121,22 @@ Errors come back as problem JSON:
 
 Log `status` and `systemCode`. Never log the `apikey`.
 
-## Reference client (Python, server-side, with caching)
+## Implementation notes
 
-```python
-import os, time
-from decimal import Decimal
-import requests
+- Run on the server. Read the key and `{BASE}` from config (`TBC_EXCHANGE_RATES_API_KEY`, `TBC_EXCHANGE_RATES_BASE_URL`) and fail at startup if either is missing; don't default to an environment.
+- Send `apikey` and `Accept: application/json` with a timeout (for example 10 s). Uppercase currency codes.
+- Cache by path + sorted query: commercial for 1–5 minutes, NBG with a `date` indefinitely, latest NBG for a few minutes.
+- Read `commercialRatesList`, falling back to `commercialRates`. `/nbg` returns a top-level array.
+- Parse rates into a decimal type from their text form (for example Python `Decimal(str(x))`), never binary float.
 
-BASE = os.environ.get("TBC_EXCHANGE_RATES_BASE_URL", "https://test-api.tbcbank.ge/v1/exchange-rates")
-API_KEY = os.environ["TBC_EXCHANGE_RATES_API_KEY"]
-_cache: dict[str, tuple[float, object]] = {}
+## Quick test-environment check
 
-def _get(path: str, params: dict, ttl: float):
-    key = f"{path}?{sorted(params.items())}"
-    hit = _cache.get(key)
-    if hit and hit[0] > time.time():
-        return hit[1]
-    r = requests.get(f"{BASE}{path}", params=params, headers={"apikey": API_KEY, "Accept": "application/json"}, timeout=10)
-    r.raise_for_status()
-    data = r.json()
-    _cache[key] = (time.time() + ttl, data)
-    return data
-
-def commercial_rates(*currencies: str) -> dict[str, dict[str, Decimal]]:
-    params = {"currency": ",".join(c.upper() for c in currencies)} if currencies else {}
-    body = _get("/commercial", params, ttl=120)
-    rows = body.get("commercialRatesList") or body.get("commercialRates") or []
-    return {r["currency"]: {"buy": Decimal(str(r["buy"])), "sell": Decimal(str(r["sell"]))} for r in rows}
-
-def nbg_rates(date: str | None = None, *currencies: str) -> dict[str, Decimal]:
-    params = {}
-    if currencies: params["currency"] = ",".join(c.upper() for c in currencies)
-    if date: params["date"] = date                                # YYYY-MM-DD
-    rows = _get("/nbg", params, ttl=86400 if date else 600)
-    return {r["currency"]: Decimal(str(r["value"])) for r in rows}
+```bash
+curl "https://test-api.tbcbank.ge/v1/exchange-rates/commercial?currency=USD,EUR" \
+  -sS --fail-with-body -H @tbc-rates-key.txt
 ```
+
+`tbc-rates-key.txt` holds `apikey: <YOUR_API_KEY>`. Keep it git-ignored and readable only by you, so the key never appears on the command line or in shell history. Needs version 7.76 or later.
 
 ## Showing rates in a browser
 

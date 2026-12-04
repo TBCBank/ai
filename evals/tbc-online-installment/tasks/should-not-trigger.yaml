@@ -1,0 +1,15 @@
+id: should-not-trigger-001
+name: Should Not Trigger
+description: |
+  The skill must not activate for unrelated front-end work.
+tags:
+  - anti-trigger
+  - negative-test
+inputs:
+  prompt: "Write a CSS grid layout for a three-column product listing page."
+graders:
+  - type: text
+    name: no_installment_content
+    config:
+      regex_not_match:
+        - "(?i)(TBC|merchantKey|online_installments)"

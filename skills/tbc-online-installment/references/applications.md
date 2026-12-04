@@ -9,6 +9,19 @@ Sources:
 
 Every request needs `Authorization: Bearer <token>` and `Content-Type: application/json`.
 
+## End-to-end flow
+
+1. **Backend** gets a token (`scope=online_installments`, see [setup-and-go-live.md](setup-and-go-live.md)).
+2. **Backend** creates the application with `merchantKey`, `priceTotal`, `products[]`, and optional `campaignId`/`invoiceId`. The response is `201` with `{ sessionId }` and a **`Location` header**.
+3. Save `sessionId` against your order, then **redirect the customer** to the `Location` URL. For QR, show the returned `qrCode` image instead.
+4. Track progress: poll `/status-changes` (then acknowledge with `/status-changes-sync`), or poll `/applications/{sessionId}/status` (see [statuses.md](statuses.md)).
+5. When the status is **5 – Waiting for merchant decision**, check stock and then **confirm**, or **cancel** if you can't deliver.
+6. Hand over the goods only after the status reaches **8 – Disbursed**. For status 9, check the details with the bank before shipping.
+
+Decide what to do with the order from the API status, never from the customer arriving back on your site.
+
+Treat `sessionId` as an opaque, non-public reference: don't put it in public URLs or logs, and don't log tokens, secrets, or `merchantKey`.
+
 ## Create an application (redirect flow)
 
 `POST {BASE_URL}/v1/online-installments/applications`
@@ -60,31 +73,10 @@ Use it when goods are unavailable or the order is cancelled. Success is **200** 
 
 Common rejection: `401` *"Active installment with sessionId not exists"* (wrong, expired, or already final session). Confirming can also fail with *"Cannot confirm installment. Expired confirmation date."*
 
-## Example (TypeScript, Node 18+, server-side)
+## Implementation notes
 
-```ts
-const BASE = process.env.TBC_API_BASE_URL!;            // https://test-api.tbcbank.ge | https://api.tbcbank.ge
-const MERCHANT_KEY = process.env.TBC_INSTALLMENT_MERCHANT_KEY!;
-
-type Item = { name: string; priceTetri: number; quantity: number }; // integer minor units avoid float drift
-
-export async function createInstallment(token: string, orderId: string, items: Item[]) {
-  const totalTetri = items.reduce((s, i) => s + i.priceTetri * i.quantity, 0);
-  const res = await fetch(`${BASE}/v1/online-installments/applications`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      merchantKey: MERCHANT_KEY,
-      campaignId: process.env.TBC_INSTALLMENT_CAMPAIGN_ID,
-      invoiceId: orderId,
-      priceTotal: totalTetri / 100,
-      products: items.map(i => ({ name: i.name, price: i.priceTetri / 100, quantity: i.quantity })),
-    }),
-  });
-  if (res.status !== 201) throw new Error(`Installment create failed: ${res.status}`);
-  const { sessionId } = await res.json();
-  const redirectUrl = res.headers.get("location");
-  if (!redirectUrl) throw new Error("Missing Location header");
-  return { sessionId, redirectUrl };                     // persist sessionId, then 302 the customer to redirectUrl
-}
-```
+- Run on the server. Read `TBC_API_BASE_URL`, `TBC_INSTALLMENT_MERCHANT_KEY`, and optional `TBC_INSTALLMENT_CAMPAIGN_ID` from env or a vault.
+- Do the money math in integer tetri (or a decimal type), then derive each `price` and `priceTotal`, so `priceTotal` equals Σ(`price` × `quantity`) exactly.
+- Send your order ID as `invoiceId`.
+- Treat only `201` as success. Read `sessionId` from the body and the redirect URL from the `Location` header; fail if either is missing.
+- Save `sessionId` against the order **before** you 302 the customer to the `Location` URL.

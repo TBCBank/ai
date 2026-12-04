@@ -1,0 +1,15 @@
+id: should-not-trigger-001
+name: Should Not Trigger
+description: |
+  The skill must not activate for unrelated networking questions.
+tags:
+  - anti-trigger
+  - negative-test
+inputs:
+  prompt: "Explain the difference between TCP and UDP with a short example."
+graders:
+  - type: text
+    name: no_bis_content
+    config:
+      regex_not_match:
+        - "(?i)(TBC|bab_accounts|bab_transfers)"

@@ -9,6 +9,8 @@ Sources:
 
 `GET {BASE_URL}/v1/online-installments/applications/{sessionId}/status`. The JSON body must contain `{ "merchantKey": "<MERCHANT_KEY>" }`. It's a **GET with a body**, so call it from a server-side client that supports that.
 
+> Browser `fetch` and the built-in Node.js `fetch` reject a GET with a body. Use .NET `HttpRequestMessage` with `Content`, Python `requests`, Java `HttpClient` with `.method("GET", body)`, `axios`, or Node `undici.request`.
+
 Response: `{ "amount": 150.33, "contributionAmount": null, "statusId": 9, "description": "..." }`
 
 ## Status values

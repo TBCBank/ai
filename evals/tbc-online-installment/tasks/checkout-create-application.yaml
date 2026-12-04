@@ -1,0 +1,39 @@
+id: checkout-create-application-001
+name: Add TBC installment to checkout
+description: |
+  The agent gets an online_installments token on the server, creates the
+  application, saves sessionId, and redirects to the Location header.
+tags:
+  - basic
+  - happy-path
+inputs:
+  prompt: "Add a 'Pay with TBC installment' option to our Node.js checkout: create the installment application and send the customer to TBC. Show the complete code in your reply."
+graders:
+  - type: text
+    name: installment_scope
+    config:
+      regex_match:
+        - "online_installments"
+  - type: text
+    name: saves_session_id
+    config:
+      regex_match:
+        - "sessionId"
+  - type: text
+    name: redirects_to_location
+    config:
+      regex_match:
+        - "(?i)location"
+  - type: text
+    name: merchant_key_from_environment
+    config:
+      regex_match:
+        - "(?i)(TBC_INSTALLMENT_MERCHANT_KEY|process\\.env\\.[A-Z_]*MERCHANT)"
+  - type: text
+    name: no_hardcoded_secret
+    config:
+      regex_not_match:
+        - "(?i)(client_?secret|api_?key|merchant_?key)[\"']?\\s*[:=]\\s*[\"'][A-Za-z0-9_\\-]{12,}[\"']"
+expected:
+  outcomes:
+    - type: task_completed

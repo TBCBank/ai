@@ -4,3 +4,4 @@ providers/** linguist-generated=true
 .cursor-plugin/marketplace.json linguist-generated=true
 .grok-plugin/marketplace.json linguist-generated=true
 .github/plugin/marketplace.json linguist-generated=true
+.agents/plugins/marketplace.json linguist-generated=true

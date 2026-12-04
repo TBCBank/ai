@@ -1,0 +1,39 @@
+id: import-movements-001
+name: Import account movements into an ERP
+description: |
+  The agent uses the bab_accounts scope, pages movements with PageSize up to
+  700, and loads credentials from configuration.
+tags:
+  - basic
+  - happy-path
+inputs:
+  prompt: "Write a Node.js background job that imports last month's account movements from TBC Bank Business Integration Services into our ERP. Show the complete code in your reply."
+graders:
+  - type: text
+    name: accounts_scope
+    config:
+      regex_match:
+        - "bab_accounts"
+  - type: text
+    name: movements_endpoint
+    config:
+      regex_match:
+        - "(?i)bab/v1/accounts/movements"
+  - type: text
+    name: pages_results
+    config:
+      regex_match:
+        - "(?i)PageIndex|PageSize"
+  - type: text
+    name: credentials_from_config
+    config:
+      regex_match:
+        - "(?i)(TBC_BIS_|process\\.env|IConfiguration|IOptions|GetSection|Configuration\\[|GetEnvironmentVariable|environment variable|user[- ]secrets|key ?vault|secret manager)"
+  - type: text
+    name: no_hardcoded_secret
+    config:
+      regex_not_match:
+        - "(?i)(client_?secret|api_?key|merchant_?key)[\"']?\\s*[:=]\\s*[\"'][A-Za-z0-9_\\-]{12,}[\"']"
+expected:
+  outcomes:
+    - type: task_completed

@@ -1,0 +1,15 @@
+id: should-not-trigger-001
+name: Should Not Trigger
+description: |
+  The skill must not activate for unrelated finance math with no TBC API.
+tags:
+  - anti-trigger
+  - negative-test
+inputs:
+  prompt: "Write a JavaScript function that calculates compound interest for a savings account."
+graders:
+  - type: text
+    name: no_tbc_api
+    config:
+      regex_not_match:
+        - "(?i)(TBC|apikey|exchange-rates)"
